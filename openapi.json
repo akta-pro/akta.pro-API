@@ -1,0 +1,2613 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "akta.pro API",
+    "version": "1.0.0",
+    "description": "# akta.pro API\n\nakta.pro gives AI agents, developers, and enterprise teams structured access to private company data and real-time market signals — deduplicated, entity-resolved, and purpose-built for intelligence workflows.\n\nThe platform covers 20M+ private companies with 75+ data points each, monitors company mentions and 30K+ sub-sectors, and supports custom topic feeds defined in natural language. Every signal is scored for impact and sentiment, filtered for noise (~80% removed before delivery), and backed by historical archives reaching 15+ years. Delivered via API, MCP, CLI, or bulk export, with deterministic schemas and a native OpenAPI spec built for agentic consumption. Pay-as-you-go pricing.\n\n## Setup\n1. Sign up at https://playground.akta.pro/signup and generate an API key from https://playground.akta.pro/dashboard/manage/api-keys.\n2. Send the key as the `x-api-key` header on every request.\n3. Base URL: `https://api.akta.pro`.\n\n## Typical flow\nRun Company Search first to resolve a website or name into a UUID, then pass that UUID as the `company` parameter on the data endpoints. Run Industry Search to resolve industry codes before filtering the News Signals API by industry.\n\n## Notes on parameters\nOptional parameters can be omitted. Required parameters must be supplied. UUIDs are the 7-character identifiers returned by Company Search — company names and website domains are not accepted by data endpoints.\n\n## Credits\nCompany Search, Industry Search, Company Addition, and Request Status are free. Company Data bills per requested section. Alternative Signals and News Signals bill per call. See https://docs.akta.pro/getting-started/pricing.\n\nGenerated from https://docs.akta.pro/openapi.json and the published API reference pages.",
+    "contact": {
+      "name": "akta.pro support",
+      "url": "https://docs.akta.pro/contact",
+      "email": "support@akta.pro"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://akta.pro"
+    },
+    "termsOfService": "https://akta.pro"
+  },
+  "paths": {
+    "/api/v1/news/": {
+      "get": {
+        "tags": [
+          "News Signals"
+        ],
+        "summary": "News Signals",
+        "operationId": "get_news_api_v1_news__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company permalink or website URL",
+              "title": "Company"
+            },
+            "description": "Website (for example https://canva.com) or company UUID returned by the Company Search API. Cannot be combined with primary_company."
+          },
+          {
+            "name": "primary_company",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company permalink or website URL; matches only articles where the company is a primary mention. Cannot be combined with `company`.",
+              "title": "Primary Company"
+            },
+            "description": "Returns only articles where this company is the primary company featured. Cannot be combined with company."
+          },
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated industry codes (max 20), e.g. ABC123,DEF456",
+              "title": "Industry"
+            },
+            "description": "Comma separated list of industry codes. Resolve codes using the Industry Search API."
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start date in ISO 8601 format (e.g. 2025-01-01)",
+              "title": "Start Date"
+            },
+            "description": "Start of date range, YYYY-MM-DD. Non enterprise plans are limited to a 6 month lookback."
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End date in ISO 8601 format (e.g. 2025-12-31)",
+              "title": "End Date"
+            },
+            "description": "End of date range, YYYY-MM-DD. Default is today."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "exclusiveMinimum": 0,
+              "description": "Number of results to return",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Maximum number of articles to return. Default 10, max 1000."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Pagination offset",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of results to skip. Use with limit for pagination. Default 0."
+          },
+          {
+            "name": "news_score_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated score types e.g. relevance,sentiment,recency",
+              "title": "News Score List"
+            },
+            "description": "News score tier filter. Accepted values: High, Medium, Low, all. Default all."
+          },
+          {
+            "name": "type_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated news tags e.g. MD05,MD06",
+              "title": "Type List"
+            },
+            "description": "Comma separated list of news types. See the News Types reference. Default all."
+          },
+          {
+            "name": "sentiment_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated sentiments e.g. positive,negative,neutral",
+              "title": "Sentiment List"
+            },
+            "description": "Comma separated list of sentiments. Accepted values: positive, negative, neutral, all. Default all."
+          },
+          {
+            "name": "blacklisted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated domains to exclude",
+              "title": "Blacklisted"
+            },
+            "description": "Comma separated list of publisher domains to exclude."
+          },
+          {
+            "name": "publishers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated publishers to include",
+              "title": "Publishers"
+            },
+            "description": "Comma separated list of publisher domains to include."
+          },
+          {
+            "name": "skip_scraped",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Whether to skip scraped articles",
+              "default": false,
+              "title": "Skip Scraped"
+            },
+            "description": "Whether to skip scraped articles. Default false."
+          },
+          {
+            "name": "iptc_code_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated IPTC codes to include",
+              "title": "Iptc Code List"
+            },
+            "description": "Comma separated list of IPTC media topic codes."
+          },
+          {
+            "name": "naics_code_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated NAICS codes to include",
+              "title": "Naics Code List"
+            },
+            "description": "Comma separated list of NAICS codes."
+          },
+          {
+            "name": "sic_code_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated SIC codes to include",
+              "title": "Sic Code List"
+            },
+            "description": "Comma separated list of SIC codes."
+          },
+          {
+            "name": "entity_person_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated person entities to match",
+              "title": "Entity Person List"
+            },
+            "description": "Comma separated list of people names."
+          },
+          {
+            "name": "entity_location_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated location entities to match",
+              "title": "Entity Location List"
+            },
+            "description": "Comma separated list of locations."
+          },
+          {
+            "name": "entity_product_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated product entities to match",
+              "title": "Entity Product List"
+            },
+            "description": "Comma separated list of product names."
+          },
+          {
+            "name": "entity_event_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated event entities to match",
+              "title": "Entity Event List"
+            },
+            "description": "Comma separated list of event names."
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match against article title",
+              "title": "Title"
+            },
+            "description": "Searches articles by title text. Cannot be combined with query."
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Open-ended search query (enables hybrid lexical+semantic ranking)",
+              "title": "Query"
+            },
+            "description": "Open ended topic search, for example: crude oil price developments. Cannot be combined with title."
+          },
+          {
+            "name": "countries",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated countries to include",
+              "title": "Countries"
+            },
+            "description": "Comma separated list of 3 letter ISO country codes, filtering on the country of the event."
+          },
+          {
+            "name": "iab_code_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated IAB codes to include",
+              "title": "Iab Code List"
+            },
+            "description": "Comma separated list of IAB content taxonomy codes."
+          },
+          {
+            "name": "unique_article",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Whether to return only unique articles (no duplicates)",
+              "default": false,
+              "title": "Unique Article"
+            },
+            "description": "Whether to return only unique articles, deduplicating similar articles from the same event. Default false."
+          },
+          {
+            "name": "full_text",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Whether to return full article text (may be large)",
+              "default": true,
+              "title": "Full Text"
+            },
+            "description": "Whether to return full article text, which may be large. Default true."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "total": 118,
+                  "limit": 20,
+                  "offset": 5,
+                  "count": 1,
+                  "data": [
+                    {
+                      "id": 30527793,
+                      "title": "Acme Inc Grows Position in Example Co",
+                      "url": "https://example-news.com/2026/07/29/acme-grows-position.html",
+                      "publisher": "Example Wire",
+                      "published_date": "2026-07-29T07:45:30",
+                      "sentiment": "Positive",
+                      "sentiment_score": 1.0,
+                      "ai_summary": "Acme Inc lifted its holdings in Example Co, acquiring additional shares and making it one of its largest holdings. The article also covers recent stock performance, analyst ratings, and insider activity.",
+                      "word_count": 1589,
+                      "original_language": "EN",
+                      "author": "Example Wire Staff",
+                      "countries": [
+                        "USA"
+                      ],
+                      "industries": [
+                        {
+                          "name": "Large-Cap Equity (Active)",
+                          "code": "FSAAAIAA",
+                          "is_primary": true
+                        },
+                        {
+                          "name": "Large-Cap Equity Long/Short",
+                          "code": "FSAHAAAH",
+                          "is_primary": false
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "name": "Institutional Flows & Positioning",
+                          "code": "MD02",
+                          "is_primary": true
+                        },
+                        {
+                          "name": "Earnings Releases",
+                          "code": "FR01",
+                          "is_primary": false
+                        }
+                      ],
+                      "company_mentions": [
+                        {
+                          "uuid": "0000001",
+                          "name": "Example Co",
+                          "website": "https://example.com",
+                          "is_primary": true
+                        },
+                        {
+                          "uuid": "0000002",
+                          "name": "Acme Inc",
+                          "website": "https://acme.com",
+                          "is_primary": true
+                        }
+                      ],
+                      "article_type": "News analysis",
+                      "is_press_release": true,
+                      "is_opinion": false,
+                      "is_breaking": true,
+                      "iptc_codes": [
+                        "20000173",
+                        "20001137"
+                      ],
+                      "iab_categories": [
+                        "414"
+                      ],
+                      "naics_codes": [
+                        "523999"
+                      ],
+                      "sic_codes": [
+                        "6282"
+                      ],
+                      "entities": {
+                        "person": [
+                          "jane doe",
+                          "john smith"
+                        ],
+                        "location": [
+                          "arizona",
+                          "texas"
+                        ],
+                        "product": [
+                          "widget",
+                          "gizmo"
+                        ],
+                        "event": []
+                      },
+                      "newsworthiness_score": 1.0,
+                      "group_id": 4708889,
+                      "full_text": "..."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "examples": {
+                  "limit_too_low": {
+                    "value": {
+                      "detail": [
+                        {
+                          "type": "greater_than",
+                          "loc": [
+                            "query",
+                            "limit"
+                          ],
+                          "msg": "Input should be greater than 0",
+                          "input": "0",
+                          "ctx": {
+                            "gt": 0
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "limit_too_high": {
+                    "value": {
+                      "detail": [
+                        {
+                          "type": "less_than_equal",
+                          "loc": [
+                            "query",
+                            "limit"
+                          ],
+                          "msg": "Input should be less than or equal to 1000",
+                          "input": "5000",
+                          "ctx": {
+                            "le": 1000
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "title_and_query": {
+                    "value": {
+                      "detail": "Cannot use both title and query filters together. Please use one or the other."
+                    }
+                  },
+                  "invalid_date": {
+                    "value": {
+                      "detail": "Invalid date format. Use ISO 8601 (e.g. 2025-01-01)"
+                    }
+                  },
+                  "company_and_primary_company": {
+                    "value": {
+                      "detail": "Cannot use both company and primary_company filters together. Please use one or the other."
+                    }
+                  },
+                  "invalid_type_list": {
+                    "value": {
+                      "detail": {
+                        "error": "Invalid tag codes",
+                        "invalid": [
+                          "BOGUS123"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Fetches news articles enriched with AI summaries, event types, publisher metadata, sentiment, industry tags, company mentions, named entities and full article text. Every filter is optional, so an unfiltered call returns the general feed.\n\nCredits are consumed per call.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/news-signals"
+        }
+      }
+    },
+    "/api/v1/company/enrichment/": {
+      "get": {
+        "tags": [
+          "Company Data"
+        ],
+        "summary": "Company Data",
+        "operationId": "enrichment_api_v1_company_enrichment__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company"
+            },
+            "description": "Required. Company website (for example https://canva.com) or a company UUID (for example 00031n-tesla). Resolve the UUID using the Company Search API. Example: canva.com"
+          },
+          {
+            "name": "sections",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sections"
+            },
+            "description": "Comma separated list of sections to return. If omitted, all available sections are returned. Available values: firmographic, business_model, company_assessment, trust_signal, company_hierarchy, digital_presence, financial_estimate, location, management_profile, product_offering, strategic_signal, customer_profile, industry, technology. The sections funding_detail and mna_and_investment are Enterprise tier only. Billing is per section, so request only what you need. Example: firmographic,business_model,company_assessment,trust_signal,company_hierarchy,digital_presence,financial_estimate,location,management_profile,product_offering,strategic_signal,customer_profile,industry,technology"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "uuid": "00000l1",
+                    "firmographic": {
+                      "name": "Canva",
+                      "legal_name": "Canva",
+                      "website": "canva.com",
+                      "company_type": "Private",
+                      "founded_year": 2013,
+                      "company_description": "...",
+                      "company_description_short": "...",
+                      "operating_status": {
+                        "code": "operating",
+                        "label": "Operating"
+                      },
+                      "ownership_category": {
+                        "code": "venture_growth_investor_backed",
+                        "label": "Venture Growth Investor Backed"
+                      },
+                      "headcount_range": "1001-5000"
+                    }
+                  },
+                  "credits_consumed": 2.0
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "company"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    },
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "sections"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns structured company data. Only the requested sections are returned and credits are billed per section, so scoping the sections parameter is the main cost lever on this endpoint.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/company-data"
+        }
+      }
+    },
+    "/api/v1/company/headcount-trends/": {
+      "get": {
+        "tags": [
+          "Alternative Signals"
+        ],
+        "summary": "Headcount Trends",
+        "operationId": "headcount_trends_api_v1_company_headcount_trends__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company"
+            },
+            "description": "Required. Company website or Akta UUID. Resolve the UUID using the Company Search API."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "uuid": "00000l1",
+                    "linkedin_username": "example-co",
+                    "linkedin_official_name": "Example Co",
+                    "linkedin_id": "1234567",
+                    "total_employees": 10000,
+                    "growth_periods": [
+                      {
+                        "month_difference": 6,
+                        "change_percentage": 12
+                      },
+                      {
+                        "month_difference": 12,
+                        "change_percentage": 25
+                      },
+                      {
+                        "month_difference": 24,
+                        "change_percentage": 50
+                      }
+                    ],
+                    "headcount_monthly": [
+                      {
+                        "employee_count": 8000,
+                        "date": "2025-06-01"
+                      },
+                      {
+                        "employee_count": 8500,
+                        "date": "2025-07-01"
+                      },
+                      {
+                        "employee_count": 9000,
+                        "date": "2025-08-01"
+                      }
+                    ],
+                    "date": "2025-08-01",
+                    "headcount_by_function": [
+                      {
+                        "name": "Engineering",
+                        "employee_count": 2500,
+                        "growth_periods": [
+                          {
+                            "month_difference": 6,
+                            "change_percentage": 10
+                          },
+                          {
+                            "month_difference": 12,
+                            "change_percentage": 20
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Sales",
+                        "employee_count": 800,
+                        "growth_periods": [
+                          {
+                            "month_difference": 6,
+                            "change_percentage": 15
+                          },
+                          {
+                            "month_difference": 12,
+                            "change_percentage": 30
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "credits_consumed": 2.5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "company"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "company is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns LinkedIn sourced headcount: current total employees, month by month history, growth rates over 6, 12 and 24 month lookback windows, and a breakdown by job function.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/alternative-data/headcount-trends"
+        }
+      }
+    },
+    "/api/v1/company/website-traffic/": {
+      "get": {
+        "tags": [
+          "Alternative Signals"
+        ],
+        "summary": "Website Traffic",
+        "operationId": "website_traffic_api_v1_company_website_traffic__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company"
+            },
+            "description": "Required. Company website or Akta UUID. Resolve the UUID using the Company Search API."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "uuid": "00000l1",
+                    "engagements": {
+                      "bounce_rate": "0.2665308576447782",
+                      "month": "7",
+                      "year": "2026",
+                      "page_per_visit": "6.462051992513592",
+                      "visits": "822156490",
+                      "time_on_site": "359.62780815199744"
+                    },
+                    "estimated_monthly_visits": {
+                      "2026-05-01": 974544088,
+                      "2026-06-01": 869982097,
+                      "2026-07-01": 822156490
+                    },
+                    "traffic_sources": {
+                      "social_organic": 0.045397743827098005,
+                      "social_paid": 0.016894192973474248,
+                      "mail": 0.024559962592551006,
+                      "referrals": 0.03980966310413847,
+                      "search_organic": 0.20257332800135863,
+                      "search_paid": 0.007694560403989582,
+                      "direct": 0.6402888631129039,
+                      "gen_ai": 0.018012111323408367,
+                      "affiliate": 0.0020673734435993183,
+                      "display_ads": 0.002702201217478564
+                    }
+                  },
+                  "credits_consumed": 1.5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "company"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "company is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns engagement metrics, historical monthly visit estimates and a breakdown of traffic by acquisition source.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/alternative-data/website-traffic"
+        }
+      }
+    },
+    "/api/v1/company/search/": {
+      "get": {
+        "tags": [
+          "Supporting APIs"
+        ],
+        "summary": "Company Search",
+        "operationId": "search_companies_api_v1_company_search__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Query"
+            },
+            "description": "Required. A company name or website. Examples: https://canva.com, canva"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "examples": {
+                  "found": {
+                    "value": {
+                      "data": [
+                        {
+                          "uuid": "0000001",
+                          "name": "Acme Inc",
+                          "website": "acme.com",
+                          "product_category": "Visual Design Software",
+                          "company_status": "Private"
+                        },
+                        {
+                          "uuid": "0000002",
+                          "name": "Acme Ventures",
+                          "website": "acmeventures.com",
+                          "product_category": "Nonprofit Fundraising Services",
+                          "company_status": "Private"
+                        },
+                        {
+                          "uuid": "0000003",
+                          "name": "acme.io",
+                          "website": "acme.io",
+                          "product_category": "Graphic Design Software",
+                          "company_status": ""
+                        }
+                      ],
+                      "count": 3,
+                      "credits_consumed": 0.0
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "data": [],
+                      "count": 0,
+                      "credits_consumed": 0.0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "query"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Invalid payload. name is required."
+                }
+              }
+            }
+          }
+        },
+        "description": "Resolves a company by name, website or UUID and returns core identity and classification fields. The backend detects the input type automatically, so there is no need to declare it.\n\nThis endpoint is free and returns credits_consumed of 0.00. Use it to obtain the UUID required by the other endpoints.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/supporting-apis/company-search"
+        }
+      }
+    },
+    "/api/v1/company/employee-reviews/": {
+      "get": {
+        "tags": [
+          "Alternative Signals"
+        ],
+        "summary": "Employee Reviews",
+        "operationId": "employee_reviews_api_v1_company_employee_reviews__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company"
+            },
+            "description": "Required. Company website or Akta UUID. Resolve the UUID using the Company Search API."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "exclusiveMinimum": 0,
+              "description": "Number of results to return",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Number of results to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Pagination offset",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Pagination offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "uuid": "00000l1",
+                    "employee_reviews": {
+                      "overall_rating": {
+                        "glassdoor": 3.9
+                      },
+                      "other_ratings": [
+                        {
+                          "type": "business_outlook",
+                          "provider": "glassdoor",
+                          "value": 0.67
+                        },
+                        {
+                          "type": "ceo",
+                          "provider": "glassdoor",
+                          "value": 0.86
+                        },
+                        {
+                          "type": "recommend_to_friend",
+                          "provider": "glassdoor",
+                          "value": 0.71
+                        },
+                        {
+                          "type": "compensation_and_benefits",
+                          "provider": "glassdoor",
+                          "value": 3.9
+                        },
+                        {
+                          "type": "culture_and_values",
+                          "provider": "glassdoor",
+                          "value": 3.8
+                        },
+                        {
+                          "type": "diversity_and_inclusion",
+                          "provider": "glassdoor",
+                          "value": 4.1
+                        },
+                        {
+                          "type": "senior_management",
+                          "provider": "glassdoor",
+                          "value": 3.1
+                        },
+                        {
+                          "type": "work_life_balance",
+                          "provider": "glassdoor",
+                          "value": 3.6
+                        }
+                      ],
+                      "reviews": {
+                        "data": [
+                          {
+                            "id": 105008866,
+                            "summary": "Having a great time with no apparent downsides",
+                            "pros": "Having a great time currently",
+                            "cons": "None that I can think of",
+                            "rating": 5,
+                            "review_link": "https://www.glassdoor.com/Reviews/Employee-Review--RVW105008866.htm",
+                            "job_title": "Software Engineer",
+                            "review_date": "2026-07-31T03:11:06.470000+00:00",
+                            "employment_status": "REGULAR",
+                            "is_current_employee": true,
+                            "years_of_employment": 0,
+                            "location": "Melbourne",
+                            "helpful_count": 0,
+                            "not_helpful_count": 0,
+                            "career_opportunities_rating": null,
+                            "ceo_rating": null,
+                            "compensation_and_benefits_rating": null,
+                            "culture_and_values_rating": null,
+                            "diversity_and_inclusion_rating": null,
+                            "senior_management_rating": null,
+                            "work_life_balance_rating": null,
+                            "language": "eng",
+                            "provider": "glassdoor"
+                          },
+                          {
+                            "id": 104977382,
+                            "summary": "Smart colleagues and free meals, but toxic environment",
+                            "pros": "- Smart people\n- Free lunch & snacks & dinners on Friday\n- Flexible working hours",
+                            "cons": "- Toxic Positivity\n- Expectations have become unrealistically high...",
+                            "rating": 3,
+                            "review_link": "https://www.glassdoor.com/Reviews/Employee-Review--RVW104977382.htm",
+                            "job_title": "Engineering Manager",
+                            "review_date": "2026-07-29T02:40:20.143000+00:00",
+                            "employment_status": "REGULAR",
+                            "is_current_employee": true,
+                            "years_of_employment": 2,
+                            "location": "Sydney",
+                            "helpful_count": 0,
+                            "not_helpful_count": 0,
+                            "career_opportunities_rating": 3,
+                            "ceo_rating": "APPROVE",
+                            "compensation_and_benefits_rating": 4,
+                            "culture_and_values_rating": 3,
+                            "diversity_and_inclusion_rating": 2,
+                            "senior_management_rating": 2,
+                            "work_life_balance_rating": 1,
+                            "language": "eng",
+                            "provider": "glassdoor"
+                          },
+                          {
+                            "id": 104786538,
+                            "summary": "Good company, bad leadaership",
+                            "pros": "Great people and exciting projects to work on",
+                            "cons": "Poor leadership and career growth/pay.",
+                            "rating": 4,
+                            "review_link": "https://www.glassdoor.com/Reviews/Employee-Review--RVW104786538.htm",
+                            "job_title": "",
+                            "review_date": "2026-07-14T22:11:19.383000+00:00",
+                            "employment_status": "REGULAR",
+                            "is_current_employee": false,
+                            "years_of_employment": 4,
+                            "location": "",
+                            "helpful_count": 1,
+                            "not_helpful_count": 0,
+                            "career_opportunities_rating": 3,
+                            "ceo_rating": "APPROVE",
+                            "compensation_and_benefits_rating": 3,
+                            "culture_and_values_rating": 4,
+                            "diversity_and_inclusion_rating": 4,
+                            "senior_management_rating": 2,
+                            "work_life_balance_rating": 4,
+                            "language": "eng",
+                            "provider": "glassdoor"
+                          }
+                        ],
+                        "total": 1104,
+                        "total_by_provider": {
+                          "glassdoor": 1104
+                        }
+                      }
+                    }
+                  },
+                  "limit": 10,
+                  "offset": 5,
+                  "credits_consumed": 1.5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "company"
+                      ],
+                      "msg": "Field required",
+                      "input": {
+                        "limit": 10,
+                        "offset": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "company is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the overall rating, eight dimension level scores (culture and values, work life balance, senior management, compensation and benefits, diversity and inclusion, business outlook, CEO approval, recommend to friend) and paginated individual reviews sourced from Glassdoor and other providers.\n\nSentiment style dimensions (business_outlook, ceo, recommend_to_friend) return a 0 to 1 percentage. Other dimensions return a 0 to 5 scale.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/alternative-data/employee-reviews"
+        }
+      }
+    },
+    "/api/v1/company/product-reviews/": {
+      "get": {
+        "tags": [
+          "Alternative Signals"
+        ],
+        "summary": "Product Reviews",
+        "operationId": "product_reviews_api_v1_company_product_reviews__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company"
+            },
+            "description": "Required. Company website or Akta UUID. Resolve the UUID using the Company Search API."
+          },
+          {
+            "name": "products",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Products"
+            },
+            "description": "Optional. Comma separated G2 product ids. Omit to retrieve the product catalog only, free of charge."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "exclusiveMinimum": 0,
+              "description": "Number of results to return",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Number of results to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Pagination offset",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Pagination offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "examples": {
+                  "catalog_only": {
+                    "value": {
+                      "data": {
+                        "uuid": "00000l1",
+                        "product_reviews": [
+                          {
+                            "id": "89224",
+                            "product_name": "Canva",
+                            "main_category": "Display Ad Design Software",
+                            "categories": [
+                              "AI Writing Assistant",
+                              "Collaborative Whiteboard",
+                              "Presentation",
+                              "Website Builder",
+                              "Content Creation"
+                            ],
+                            "description": "Canva is an end-to-end AI-powered visual communication and collaboration platform empowering everyone in the world to design everything from presentations to infographics, videos, documents, websites, social media graphics and more."
+                          },
+                          {
+                            "id": "51349",
+                            "product_name": "remove.bg",
+                            "main_category": "Other Design Software",
+                            "categories": [
+                              "Other Design"
+                            ],
+                            "description": "remove.bg is the industry-leading solution for fast, high-quality image background removal, trusted by millions of users worldwide."
+                          }
+                        ]
+                      },
+                      "limit": 10,
+                      "offset": 5,
+                      "credits_consumed": 0.0
+                    }
+                  },
+                  "with_reviews": {
+                    "value": {
+                      "data": {
+                        "uuid": "00000l1",
+                        "product_reviews": [
+                          {
+                            "id": "89224",
+                            "product_name": "Canva",
+                            "main_category": "Display Ad Design Software",
+                            "categories": [
+                              "AI Writing Assistant",
+                              "Collaborative Whiteboard",
+                              "Presentation",
+                              "Website Builder",
+                              "Content Creation"
+                            ],
+                            "description": "Canva is an end-to-end AI-powered visual communication and collaboration platform empowering everyone in the world to design everything from presentations to infographics, videos, documents, websites, social media graphics and more.",
+                            "rating": {
+                              "g2": 4.7
+                            },
+                            "star_distribution": {
+                              "g2": {
+                                "1": 0,
+                                "2": 0,
+                                "3": 12,
+                                "4": 61,
+                                "5": 427
+                              }
+                            },
+                            "pros_list": [
+                              {
+                                "text": "Ease of Use",
+                                "count": "1564"
+                              },
+                              {
+                                "text": "Templates",
+                                "count": "1127"
+                              },
+                              {
+                                "text": "Features",
+                                "count": "1014"
+                              }
+                            ],
+                            "cons_list": [
+                              {
+                                "text": "Limited Features",
+                                "count": "515"
+                              },
+                              {
+                                "text": "Limited Options",
+                                "count": "491"
+                              },
+                              {
+                                "text": "Expensive",
+                                "count": "421"
+                              }
+                            ],
+                            "pricing": [
+                              {
+                                "price": "Free",
+                                "package": "Canva Free"
+                              },
+                              {
+                                "price": "$15.00",
+                                "package": "Canva Pro",
+                                "price_info": "1 person Per Month"
+                              },
+                              {
+                                "price": "$10.00",
+                                "package": "Canva Teams",
+                                "price_info": "1 Person (minimum 3 people) Per Month"
+                              }
+                            ],
+                            "reviews": {
+                              "data": [
+                                {
+                                  "review_id": 9012439,
+                                  "review_title": "Great Tool for all the creative and presentation needs",
+                                  "review_content": "What do you like best about Canva Enterprise?\nEase of access of the software on different platforms...\n\nWhat do you dislike about Canva Enterprise?\nLot of good templates are available in only pro version...",
+                                  "review_question_answers": [
+                                    {
+                                      "answer": "Ease of access of the software on different platforms...",
+                                      "question": "What do you like best about Canva Enterprise?"
+                                    },
+                                    {
+                                      "answer": "Lot of good templates are available in only pro version...",
+                                      "question": "What do you dislike about Canva Enterprise?"
+                                    }
+                                  ],
+                                  "review_rating": 5,
+                                  "publish_date": "2023-12-14T00:00:00",
+                                  "reviewer_company_size": "Enterprise(> 1000 emp.)",
+                                  "review_link": "https://www.g2.com/products/canva-enterprise/reviews/canva-enterprise-review-9012439",
+                                  "provider": "g2"
+                                },
+                                {
+                                  "review_id": 8995948,
+                                  "review_title": "THE MOST CONVENIENT EDITING APP",
+                                  "review_content": "What do you like best about Canva Enterprise?\nCanva is a very convenient app! You can edit photos and you can also edit document files...",
+                                  "review_question_answers": [
+                                    {
+                                      "answer": "Canva is a very convenient app!...",
+                                      "question": "What do you like best about Canva Enterprise?"
+                                    }
+                                  ],
+                                  "review_rating": 5,
+                                  "publish_date": "2023-12-13T00:00:00",
+                                  "reviewer_company_size": "Enterprise(> 1000 emp.)",
+                                  "review_link": "https://www.g2.com/products/canva-enterprise/reviews/canva-enterprise-review-8995948",
+                                  "provider": "g2"
+                                }
+                              ],
+                              "total": 6670,
+                              "total_by_provider": {
+                                "g2": 6670
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "limit": 10,
+                      "offset": 5,
+                      "credits_consumed": 1.5
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "company"
+                      ],
+                      "msg": "Field required",
+                      "input": {
+                        "limit": 10,
+                        "offset": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "company is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Call without the products parameter to retrieve the product catalog only, which is free. Then pass one or more product ids to retrieve ratings, star distribution, pros, cons, pricing and individual review content sourced from G2 and other providers.\n\nTo request several products, duplicate the products parameter, for example products=177388&products=112516.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/alternative-data/product-reviews"
+        }
+      }
+    },
+    "/api/v1/company/jobs/": {
+      "get": {
+        "tags": [
+          "Alternative Signals"
+        ],
+        "summary": "Job Posts",
+        "operationId": "get_company_jobs_api_v1_company_jobs__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company"
+            },
+            "description": "Company website or Akta UUID. Either company or job_id_list is required."
+          },
+          {
+            "name": "job_id_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Job Id List"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "exclusiveMinimum": 0,
+              "description": "Number of results to return",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Number of results to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Pagination offset",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Pagination offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "status": "success",
+                  "data": [
+                    {
+                      "job_id": "WXQP5H9UTA",
+                      "company_uuid": "00000l1",
+                      "title": "Senior Machine Learning Engineer - Elements Platform (AU remote)",
+                      "source": "linkedin",
+                      "job_url": "https://www.linkedin.com/jobs/view/4443072566",
+                      "date_posted": "2026-08-11 10:19:44+00:00",
+                      "location": "Melbourne, Victoria, Australia",
+                      "description": "Design, build, and ship machine learning models that power content generation and quality evaluation for the element and template library.",
+                      "type": "FULL_TIME",
+                      "remote": true,
+                      "salary_min_usd": null,
+                      "salary_max_usd": null,
+                      "experience_level": "5-10",
+                      "key_skills": [
+                        "Machine Learning",
+                        "ML Infrastructure",
+                        "Model Deployment",
+                        "Data Pipelines",
+                        "Model Monitoring"
+                      ]
+                    },
+                    {
+                      "job_id": "WX1971XFHT",
+                      "company_uuid": "00000l1",
+                      "title": "Principal Partner Engineer — Ecosystem",
+                      "source": "linkedin",
+                      "job_url": "https://www.linkedin.com/jobs/view/4443083091",
+                      "date_posted": "2026-08-11 10:19:44+00:00",
+                      "location": "San Francisco, CA",
+                      "description": "Drive technical alignment and decision-making between external partners and internal engineering teams on ecosystem and AI platforms.",
+                      "type": "FULL_TIME",
+                      "remote": true,
+                      "salary_min_usd": null,
+                      "salary_max_usd": null,
+                      "experience_level": "10+",
+                      "key_skills": [
+                        "Software Engineering",
+                        "Partner Engineering",
+                        "Platform Engineering",
+                        "System Design",
+                        "API Design"
+                      ]
+                    }
+                  ],
+                  "count": 269,
+                  "limit": 10,
+                  "offset": 5,
+                  "credits_consumed": 4
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "less_than_equal",
+                      "loc": [
+                        "query",
+                        "limit"
+                      ],
+                      "msg": "Input should be less than or equal to 100",
+                      "input": "10000",
+                      "ctx": {
+                        "le": 100
+                      }
+                    },
+                    {
+                      "type": "greater_than_equal",
+                      "loc": [
+                        "query",
+                        "offset"
+                      ],
+                      "msg": "Input should be greater than or equal to 0",
+                      "input": "-1",
+                      "ctx": {
+                        "ge": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "company or job ids is required."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns live LinkedIn and Indeed listings with title, source, location, posting date, AI condensed description, employment type, remote flag, USD normalised salary range, experience level and extracted key skills.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/alternative-data/job-posts"
+        }
+      }
+    },
+    "/api/v1/company/posts/": {
+      "get": {
+        "tags": [
+          "Alternative Signals"
+        ],
+        "summary": "Social Posts",
+        "operationId": "get_linkedin_posts_api_v1_company_posts__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Company permalink or website URL",
+              "title": "Company"
+            },
+            "description": "Required. Company permalink or website URL."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Number of results to return",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Number of results to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Pagination offset",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Pagination offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "count": 401,
+                  "limit": 10,
+                  "offset": 5,
+                  "data": {
+                    "uuid": "00000l1",
+                    "posts": [
+                      {
+                        "id": "WXAT55ZG4I",
+                        "content_type": "image",
+                        "link": "https://www.linkedin.com/feed/update/urn:li:activity:7490179768437600256/",
+                        "posted_date": "2026-08-03 23:00:17.606000+00:00",
+                        "is_paid": false,
+                        "reposted": false,
+                        "engagement_metrics": {
+                          "total_reaction_count": 251,
+                          "like_count": 195,
+                          "empathy_count": 30,
+                          "praise_count": 25,
+                          "appreciation_count": 0,
+                          "interest_count": 0,
+                          "funny_count": 0,
+                          "comments_count": 0,
+                          "reposts_Count": 14
+                        },
+                        "text_content": "For the first time ever, we've taken the top spot on the Hatch Hotlist...",
+                        "post_classification": "People & culture",
+                        "author": {},
+                        "mentions": [
+                          {
+                            "name": "Hatch",
+                            "linkedin_url": "https://www.linkedin.com/company/hatch-team/",
+                            "mention_type": "company",
+                            "linkedin_public_identifier": "hatch-team"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "WXV6QOX0H0",
+                        "content_type": "image",
+                        "link": "https://www.linkedin.com/feed/update/urn:li:activity:7489998570348068864/",
+                        "posted_date": "2026-08-03 11:00:16.615000+00:00",
+                        "is_paid": false,
+                        "reposted": false,
+                        "engagement_metrics": {
+                          "total_reaction_count": 936,
+                          "like_count": 619,
+                          "empathy_count": 29,
+                          "praise_count": 3,
+                          "appreciation_count": 0,
+                          "interest_count": 1,
+                          "funny_count": 281,
+                          "comments_count": 0,
+                          "reposts_Count": 24
+                        },
+                        "text_content": "Sincerely, your friendly neighborhood meme maker...",
+                        "post_classification": "Other",
+                        "author": {},
+                        "mentions": []
+                      }
+                    ]
+                  },
+                  "credits_consumed": 1
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "company"
+                      ],
+                      "msg": "Field required",
+                      "input": {
+                        "limit": 10,
+                        "offset": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Company not found. Please use company addition endpoint to add this company."
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns social media posts published by the company with content type, text, publish date, paid and repost flags, an AI classification, mentions and a full engagement metrics breakdown.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/alternative-data/social-posts"
+        }
+      }
+    },
+    "/api/v1/company/addition-requests/": {
+      "post": {
+        "tags": [
+          "Supporting APIs"
+        ],
+        "summary": "Company Addition",
+        "operationId": "create_company_addition_request_api_v1_company_addition_requests__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyAdditionRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyAdditionRequestCreated"
+                },
+                "example": {
+                  "already_exists": false,
+                  "company": null,
+                  "request_id": "c8848c58-46b1-45fe-8e95-75f6dd9f0b8d",
+                  "status": "pending",
+                  "domain": "devbench.club",
+                  "credits_consumed": 0
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "body",
+                        "company_name"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    },
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "body",
+                        "website"
+                      ],
+                      "msg": "Field required",
+                      "input": {}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": {
+                    "message": "You already have an active addition request for this domain",
+                    "request_id": "c8848c58-46b1-45fe-8e95-75f6dd9f0b8d",
+                    "status": "pending"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "description": "Submits a company that is not yet in the akta.pro database. If the company is new, an addition request is created and a request_id is returned for tracking through the Request Status API or a webhook. If the company already exists, no request is created and the existing company record is returned immediately with already_exists set to true.\n\nThis endpoint is free and returns credits_consumed of 0.00.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/supporting-apis/company-addition-api"
+        }
+      }
+    },
+    "/api/v1/status/{request_id}/": {
+      "get": {
+        "tags": [
+          "Supporting APIs"
+        ],
+        "summary": "Request Status",
+        "operationId": "get_async_request_status_api_v1_status__request_id___get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            },
+            "description": "Required. The identifier returned when the original request was submitted."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsyncRequestStatusOut"
+                },
+                "example": {
+                  "request_id": "f04eea76-f697-49d5-908c-6bc7a43520b7",
+                  "request_type": "company_addition",
+                  "status": "pending",
+                  "detail": {
+                    "company_addition_request_id": "0bed068f-a194-4be9-803e-97751063e915",
+                    "company_name": "Anker",
+                    "domain": "anker.com",
+                    "status": "pending",
+                    "reason": null,
+                    "company_uuid": "000038q",
+                    "created_at": "2026-08-05T11:26:07.978834Z",
+                    "updated_at": "2026-08-05T11:26:08.985801Z"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "uuid_parsing",
+                      "loc": [
+                        "path",
+                        "request_id"
+                      ],
+                      "msg": "Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `n` at 1",
+                      "input": "not-a-uuid",
+                      "ctx": {
+                        "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `n` at 1"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Request 'f04eea76-f697-49d5-908c-6bc7a43520b1' not found"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the current status of an asynchronous request, such as a company addition request.\n\nStatus values: pending, in_progress, completed, failed. When completed, detail.company_uuid holds the new company UUID. When failed, detail.reason explains why.",
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/supporting-apis/status-api"
+        }
+      }
+    },
+    "/api/v1/industry/search/": {
+      "get": {
+        "tags": [
+          "Supporting APIs"
+        ],
+        "summary": "Industry Search",
+        "description": "Resolves a free text industry query into matching industry codes ranked by similarity. Feed the returned codes into the industry parameter of the News Signals API.\n\nThis endpoint is free and returns credits_consumed of 0.00.",
+        "operationId": "industry_search_api_v1_industry_search__get",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Free-text industry query",
+              "title": "Query"
+            },
+            "description": "Required. Free text industry name or topic to search for. Example: warehouse automation"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "exclusiveMinimum": 0,
+              "description": "Max results to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Max results to return"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "code": "IMAHAHAN",
+                      "industry_name": "Warehouse & Intralogistics Automation Systems (AS/RS, Sortation, Conveyance Controls)",
+                      "similarity": 0.625
+                    },
+                    {
+                      "code": "IMAHABAK",
+                      "industry_name": "Warehouse Automation Systems (AS/RS, Shuttle Systems, Vertical Lift Modules)",
+                      "similarity": 0.5879
+                    },
+                    {
+                      "code": "HDAAAIAA",
+                      "industry_name": "Industrial & Warehouse Robotics",
+                      "similarity": 0.5651
+                    }
+                  ],
+                  "count": 3,
+                  "credits_consumed": 0.0
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "type": "missing",
+                      "loc": [
+                        "query",
+                        "query"
+                      ],
+                      "msg": "Field required",
+                      "input": {
+                        "limit": 20
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Invalid payload. query is required."
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "url": "https://docs.akta.pro/api-reference/supporting-apis/industry-search"
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AsyncRequestStatusOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "request_type": {
+            "type": "string",
+            "title": "Request Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "request_type",
+          "status"
+        ],
+        "title": "AsyncRequestStatusOut",
+        "description": "Generic status envelope returned by GET /api/v1/status/{request_id}/.\n\n`status` and `detail` are produced by the per-request-type handler; `detail`\ncarries the feature-specific shape (e.g. CompanyAdditionStatusOut fields)."
+      },
+      "CompanyAdditionRequestCreated": {
+        "properties": {
+          "already_exists": {
+            "type": "boolean",
+            "title": "Already Exists",
+            "default": false
+          },
+          "company": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "credits_consumed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits Consumed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "title": "CompanyAdditionRequestCreated",
+        "description": "Result of submitting an addition request.\n\nWhen the company already exists in the company database no request is\ncreated: already_exists is true, `company` carries the match and\nrequest_id/status are null. Otherwise `request_id` is the per-HTTP-request\ncorrelation id (shared with this request's api_usage_log) to poll at\nGET /api/v1/status/{request_id}/."
+      },
+      "CompanyAdditionRequestIn": {
+        "properties": {
+          "company_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Company Name",
+            "description": "Required. Name of the company to add."
+          },
+          "website": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Website",
+            "description": "Required. Primary website URL, used to disambiguate and resolve the company."
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_name",
+          "website"
+        ],
+        "title": "CompanyAdditionRequestIn"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Supporting APIs",
+      "description": "Helper endpoints for resolving a company or industry to the identifiers used by the other APIs, and for tracking asynchronous requests."
+    },
+    {
+      "name": "Company Data",
+      "description": "Structured company data, returned section by section and billed per section."
+    },
+    {
+      "name": "Alternative Signals",
+      "description": "Non-financial signals sourced from LinkedIn, job boards, review sites and social platforms - headcount, hiring, web traffic, employee and product reviews, and social activity."
+    },
+    {
+      "name": "News Signals",
+      "description": "Company and industry news, filterable by date, sentiment, tags, entities and more, with AI generated summaries and classifications."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.akta.pro",
+      "description": "Production"
+    }
+  ],
+  "externalDocs": {
+    "description": "akta.pro API documentation",
+    "url": "https://docs.akta.pro"
+  }
+}
