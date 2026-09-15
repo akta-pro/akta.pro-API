@@ -2,7 +2,11 @@
 
 **Private company data, real-time news signals, and list generation for AI agents.**
 
-akta.pro is a **private company data, news, and signals API** built for AI agents, developers, and enterprise teams. It provides structured intelligence on **20M+ public and private companies**, real-time and historical news signals, targeted list generation, and alternative signals such as headcount, website traffic, job posts, social posts, and reviews. Access it through API, MCP, CLI, or bulk data. Built by [Wokelo AI](https://wokelo.ai).
+akta.pro is a **private company data, news, and signals API** built for AI agents and the teams that deploy them. It gives developers, product teams, GTM teams, investors, consultants, risk teams, and talent teams structured intelligence on 20M+ public and private companies, with 70+ data points per company. 
+Its news layer covers companies, 30K+ sub-sectors, and open-ended topics using real-time and historical news enriched with entity resolution, de-duplication, AI summaries, sentiment, event classification, and source attribution. 
+List Generation builds targeted company lists using structured filters or natural-language queries, with optional enrichment where the selected plan supports it. 
+Alternative signals include headcount trends, website traffic, job posts, social posts, employee reviews, and product reviews. 
+Data is delivered through API, MCP, CLI, or bulk data using compact payloads and deterministic schemas designed for agentic workflows. Pricing options include pay-as-you-go, subscription, and enterprise plans.. Built by [Wokelo AI](https://wokelo.ai).
 
 ## Base URL
 
