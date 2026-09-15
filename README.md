@@ -1,8 +1,8 @@
 # akta.pro REST API
 
-**Private company data & real-time news signals API for developers and AI agents.**
+**Private company data, real-time news signals, and list generation for AI agents.**
 
-akta.pro gives AI agents, developers, and enterprise teams structured access to private company data and real-time market signals — deduplicated, entity-resolved, and purpose-built for intelligence workflows. The platform covers **20M+ private companies** with **75+ data points** each, monitors company mentions and **30K+ sub-sectors**, and supports custom topic feeds defined in natural language. Every signal is scored for impact and sentiment, with **~80% of news noise filtered** before delivery, and backed by historical archives reaching 15+ years. Pay-as-you-go pricing. Built by [Wokelo AI](https://wokelo.ai).
+akta.pro is a **private company data, news, and signals API** built for AI agents, developers, and enterprise teams. It provides structured intelligence on **20M+ public and private companies**, real-time and historical news signals, targeted list generation, and alternative signals such as headcount, website traffic, job posts, social posts, and reviews. Access it through API, MCP, CLI, or bulk data. Built by [Wokelo AI](https://wokelo.ai).
 
 ## Base URL
 
@@ -82,12 +82,6 @@ curl "https://api.akta.pro/api/v1/company/enrichment/?company=canva.com&sections
 
 - This repo: [`./openapi.json`](./openapi.json)
 - Hosted: [https://docs.akta.pro/openapi.json](https://docs.akta.pro/openapi.json)
-
-## Related tools
-
-- **Postman collection** — _coming soon_
-- **RapidAPI listing** — _coming soon_
-- **MCP server** — [github.com/akta-pro/akta.pro-MCP](https://github.com/akta-pro/akta.pro-MCP). The MCP server exposes 14 tools, some of which (e.g. `account_status`, `news_types`, `news_detail`, `company_data_concise`) are MCP-only wrappers and do not have direct REST equivalents in this spec.
 
 ## Links
 
