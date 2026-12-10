@@ -2,11 +2,11 @@
 
 **Private company data, real-time news signals, and list generation for AI agents.**
 
-akta.pro is a **private company data, news, and signals API** built for AI agents and the teams that deploy them. It gives developers, product teams, GTM teams, investors, consultants, risk teams, and talent teams structured intelligence on 20M+ public and private companies, with 70+ data points per company. 
-Its news layer covers companies, 30K+ sub-sectors, and open-ended topics using real-time and historical news enriched with entity resolution, de-duplication, AI summaries, sentiment, event classification, and source attribution. 
-List Generation builds targeted company lists using structured filters or natural-language queries, with optional enrichment where the selected plan supports it. 
+akta.pro is a **pay-as-you-go API for private company data, news, and signals**, built for AI agents and used by financial services and GTM teams. It offers data on 20M+ companies with 74 data points each, and news monitoring for any company, industry, or topic across 77 event types. 
+Its news layer uses real-time and historical news enriched with entity resolution, de-duplication, AI summaries, sentiment, event classification, and source attribution. 
+List Generation builds targeted company lists using 40+ structured filters or natural-language queries, with optional enrichment. 
 Alternative signals include headcount trends, website traffic, job posts, social posts, employee reviews, and product reviews. 
-Data is delivered through API, MCP, CLI, or bulk data using compact payloads and deterministic schemas designed for agentic workflows. Pricing options include pay-as-you-go, subscription, and enterprise plans.. Built by [Wokelo AI](https://wokelo.ai).
+Data is delivered through API, MCP, CLI, or bulk data using compact payloads and deterministic schemas designed for agentic workflows. Built by [Wokelo AI](https://wokelo.ai).
 
 ## Base URL
 
@@ -40,24 +40,33 @@ x-api-key: YOUR_API_KEY
 
 | Method | Path | Summary | Credits |
 |---|---|---|---|
-| GET | `/api/v1/company/enrichment/` | Structured company data — firmographic, business model, financials, management, product, industry, technology, and more | Per section (Enterprise sections: `funding_detail`, `mna_and_investment`) |
+| GET | `/api/v1/company/enrichment/` | Structured company data — firmographic, business model, financials, management, product, industry, technology, and more | 0.5–5 per section |
+
+### List Generation
+
+| Method | Path | Summary | Credits |
+|---|---|---|---|
+| POST | `/api/v1/list/generate/companies/` | Build a company list from structured filters or a natural-language query, with optional enrichment | 0.1 per call + 0.01 per company; +2.5 with `query`; enrichment sections billed per company |
+| POST | `/api/v1/list/filter-builder/` | Convert a natural-language description into structured filters | 2.5 per run |
+| GET | `/api/v1/filters/list/` | List all available filters and their value formats | Free |
+| POST | `/api/v1/filters/options/` | Get the allowed values for specific filters | Free |
 
 ### Alternative Signals
 
 | Method | Path | Summary | Credits |
 |---|---|---|---|
-| GET | `/api/v1/company/headcount-trends/` | LinkedIn-sourced headcount, monthly history, 6/12/24-mo growth, and function breakdown | ~2.5 |
-| GET | `/api/v1/company/website-traffic/` | Engagement metrics, monthly visits, and traffic sources | ~1.5 |
-| GET | `/api/v1/company/employee-reviews/` | Overall + dimension-level Glassdoor ratings and individual reviews | ~1.5 |
-| GET | `/api/v1/company/product-reviews/` | G2 product catalog, ratings, pros/cons, pricing, and individual reviews (catalog is free) | Catalog free; ~1.5 with reviews |
-| GET | `/api/v1/company/jobs/` | Live LinkedIn/Indeed job listings with USD-normalized salary and extracted key skills | Per call |
-| GET | `/api/v1/company/posts/` | Company social posts with engagement metrics, AI classification, and mentions | Per call |
+| GET | `/api/v1/company/headcount-trends/` | LinkedIn-sourced headcount, monthly history, 6/12/24-mo growth, and function breakdown | 2.5 |
+| GET | `/api/v1/company/website-traffic/` | Engagement metrics, monthly visits, and traffic sources | 1.5 |
+| GET | `/api/v1/company/employee-reviews/` | Overall + dimension-level Glassdoor ratings and individual reviews | 1.5 per 50 records |
+| GET | `/api/v1/company/product-reviews/` | G2 product catalog, ratings, pros/cons, pricing, and individual reviews | 1.5 per 50 records; 0.5 without `products` |
+| GET | `/api/v1/company/jobs/` | Live LinkedIn/Indeed job listings with USD-normalized salary and extracted key skills | 4 per 10 records |
+| GET | `/api/v1/company/posts/` | Company social posts with engagement metrics, AI classification, and mentions | 1 per 10 records |
 
 ### News Signals
 
 | Method | Path | Summary | Credits |
 |---|---|---|---|
-| GET | `/api/v1/news/` | News articles with AI summaries, event types, sentiment, industry tags, company mentions, and named entities | Per call |
+| GET | `/api/v1/news/` | News articles with AI summaries, event types, sentiment, industry tags, company mentions, and named entities | 0.1 per call + 0.01 per article |
 
 ## Quick start
 
