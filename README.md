@@ -2,10 +2,11 @@
 
 **Private company data, real-time news signals, and list generation for AI agents.**
 
-akta.pro is a **pay-as-you-go API for private company data, news, and signals**, built for AI agents and used by financial services and GTM teams. It offers data on 20M+ companies with 74 data points each, and news monitoring for any company, industry, or topic across 77 event types.
+akta.pro is a **pay-as-you-go API for private company data, news, and signals**, built for AI agents and used by financial services and GTM teams.
 
-- **News layer:** Real-time and historical news enriched with entity resolution, de-duplication, AI summaries, sentiment, event classification, and source attribution.
-- **List Generation:** Targeted company lists using 40+ structured filters or natural-language queries, with optional enrichment.
+- **Company data:** Structured profiles on 20M+ companies with 74 data points each, covering firmographics, business model, financials, management, product offering, industry codes, technology stack, and funding & M&A.
+- **News layer:** Real-time and historical news on any company, industry, or topic across 77 event types, enriched with entity resolution, de-duplication, AI summaries, sentiment, event classification, and source attribution.
+- **List generation:** Targeted company lists using 40+ structured filters or natural-language queries, with optional enrichment.
 - **Alternative signals:** Headcount trends, website traffic, job posts, social posts, employee reviews, and product reviews.
 
 Data is delivered through API, MCP, CLI, or bulk data using compact payloads and deterministic schemas designed for agentic workflows. Built by [Wokelo AI](https://wokelo.ai).
@@ -35,7 +36,7 @@ x-api-key: YOUR_API_KEY
 |---|---|---|---|
 | GET | `/api/v1/company/search/` | Resolve a company by name, website, or UUID | Free |
 | GET | `/api/v1/industry/search/` | Resolve free-text industry query into industry codes | Free |
-| POST | `/api/v1/company/addition-requests/` | Submit a new company not yet in the akta.pro database | Free. Not available on Pay-as-you-go or Starter (returns 403) |
+| POST | `/api/v1/company/addition-requests/` | Submit a new company not yet in the akta.pro database. Not available on Pay-as-you-go or Starter (returns 403). | Free |
 | GET | `/api/v1/status/{request_id}/` | Check the status of an asynchronous request | Free |
 
 ### Company Data (per requested section)
@@ -108,6 +109,11 @@ Plans: Pay-as-you-go (50 free credits every month, then top up as needed), Start
 - This repo: [`./openapi.json`](./openapi.json)
 - Hosted: [https://docs.akta.pro/openapi.json](https://docs.akta.pro/openapi.json)
 
+## Security & privacy
+
+- End-to-end encrypted in transit and at rest
+- No customer data is used to train AI models
+
 ## Links
 
 - Website: [akta.pro](https://akta.pro)
@@ -117,13 +123,6 @@ Plans: Pay-as-you-go (50 free credits every month, then top up as needed), Start
 - Contact: [docs.akta.pro/contact](https://docs.akta.pro/contact)
 - LinkedIn: [linkedin.com/company/akta-pro](https://www.linkedin.com/company/akta-pro)
 - X: [@akta_pro](https://x.com/akta_pro)
-
-## Compliance & trust
-
-- SOC 2 Type II certified
-- ISO 27001 compliant
-- End-to-end encrypted in transit and at rest
-- No customer data used to train AI models
 
 ---
 
